@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevTools Playground</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="tabs" aria-label="Nawigacja główna">
+      <button class="tab active" data-tab="tab-playground">DevTools Playground</button>
+      <button class="tab" data-tab="tab-auth">Auth Flow</button>
+      <button class="tab" data-tab="tab-sandbox">API Sandbox</button>
+      <button class="tab" data-tab="tab-docs">API Docs</button>
+      <button class="tab" data-tab="tab-network">Network</button>
+      <button class="tab" data-tab="tab-cache">Cache</button>
+      <button class="tab" data-tab="tab-application">Application</button>
+      <button class="tab" data-tab="tab-console">Console</button>
+      <button class="tab" data-tab="tab-elements">Elements</button>
+      <button class="tab" data-tab="tab-responsive">Responsive</button>
+      <button class="tab" data-tab="tab-performance">Performance</button>
+      <button class="tab" data-tab="tab-security">Security</button>
+      <button class="tab" data-tab="tab-a11y">Accessibility</button>
+      <button class="tab" data-tab="tab-debug">Debug Toolkit</button>
+    </nav>
+
+    <section class="utility-bar">
+      <div class="utility-group">
+        <button class="pill ghost" id="clear-storage">Clear storage / reset session</button>
+        <label class="toggle"><input type="checkbox" id="toggle-slow"> Simulate slow network</label>
+        <label class="toggle"><input type="checkbox" id="toggle-random-error"> Random server error</label>
+      </div>
+      <div class="utility-meta">
+        <span class="session-hint" id="session-indicator">Brak tokena</span>
+      </div>
+    </section>
+
+    <section class="debug-tips-bar">
+      <details class="debug-tips-details">
+        <summary>🛠️ Debug Tips – kliknij, aby rozwinąć</summary>
+        <div class="debug-tips-content">
+          <div class="debug-tip">
+            <strong>🔴 404 Not Found?</strong>
+            <span>Sprawdź czy backend działa (npm start) i czy endpoint istnieje w server.js</span>
+          </div>
+          <div class="debug-tip">
+            <strong>🟡 401 Unauthorized?</strong>
+            <span>Sprawdź token w Application → Local Storage. Zaloguj się ponownie.</span>
+          </div>
+          <div class="debug-tip">
+            <strong>🟠 403 Forbidden?</strong>
+            <span>Token jest OK, ale brak uprawnień. Spróbuj z tokenem admina.</span>
+          </div>
+          <div class="debug-tip">
+            <strong>🔵 CORS Error?</strong>
+            <span>Request do innej domeny został zablokowany. To normalne przy cross-origin.</span>
+          </div>
+          <div class="debug-tip">
+            <strong>❓ Nic się nie dzieje?</strong>
+            <span>Otwórz Console – może jest błąd JS. Sprawdź też Network – może request nie wyszedł.</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="tab-pane active" id="tab-playground">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Aplikacja dla testerów</p>
+          <h1>DevTools Playground</h1>
+          <p class="subtitle">Klikaj, podglądaj Network/Console/Application i analizuj zachowania backendu.</p>
+          <div class="hero-actions">
+            <a class="pill" href="/api/docs" target="_blank" rel="noreferrer">API Docs</a>
+            <span class="session-hint" id="playground-session">Globalne sterowanie powyżej</span>
+          </div>
+        </div>
+        <div class="hero-badge">
+          <p>„Do pokazywania w DevTools”</p>
+          <small>Requesty → Network, tokeny → Application, logi → Console</small>
+        </div>
+      </header>
+
+      <section class="grid">
+        <section class="panel" aria-labelledby="rest-title">
+          <div class="panel-head">
+            <h2 id="rest-title">A) REST / HTTP</h2>
+            <p class="muted">Metody i różnice</p>
+          </div>
+          <div class="actions">
+            <button data-action="get-users">GET lista użytkowników (200)</button>
+            <button data-action="post-user">POST utwórz (201)</button>
+            <button data-action="put-user">PUT pełna aktualizacja (200)</button>
+            <button data-action="put-user-invalid" class="danger">PUT brak pola (400)</button>
+            <button data-action="patch-email">PATCH email (200)</button>
+            <button data-action="patch-upsert">PATCH upsert (201 gdy brak)</button>
+            <button data-action="delete-user">DELETE (204)</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="status-title">
+          <div class="panel-head">
+            <h2 id="status-title">B) Statusy HTTP</h2>
+            <p class="muted">Typowe błędy</p>
+          </div>
+          <div class="actions">
+            <button data-action="err-400">400 Bad Request</button>
+            <button data-action="err-401">401 Unauthorized</button>
+            <button data-action="err-403">403 Forbidden</button>
+            <button data-action="err-404">404 Not Found</button>
+            <button data-action="err-500" class="danger">500 Internal Server Error</button>
+            <button data-action="err-503" class="danger">503 Service Unavailable</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="auth-title">
+          <div class="panel-head">
+            <h2 id="auth-title">C) Auth vs Authz</h2>
+            <p class="muted">Tokeny, role i nagłówki</p>
+          </div>
+          <div class="actions">
+            <button data-action="login-admin">Login OK → token admin</button>
+            <button data-action="login-user">Login OK → token user</button>
+            <button data-action="login-fail" class="danger">Login FAIL (401)</button>
+            <button data-action="protected-no-token">Zasób bez tokena (401)</button>
+            <button data-action="admin-with-user">Admin z tokenem usera (403)</button>
+            <button data-action="admin-with-admin">Admin z tokenem admina (200)</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="devtools-title">
+          <div class="panel-head">
+            <h2 id="devtools-title">D) „Kliknąłem i nic”</h2>
+            <p class="muted">Network vs UI</p>
+          </div>
+          <div class="actions">
+            <button data-action="do-nothing">Przycisk: nic nie robi</button>
+            <button data-action="network-no-ui">Request OK, brak renderu</button>
+            <button data-action="network-error-ui">Request 500, ogólny komunikat</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="stateless-title">
+          <div class="panel-head">
+            <h2 id="stateless-title">E) Stateless</h2>
+            <p class="muted">Token w każdym requeście</p>
+          </div>
+          <div class="actions">
+            <button data-action="stateless-no-token">GET bez tokena (401)</button>
+            <button data-action="stateless-with-token">GET z tokenem + correlation-id</button>
+            <button data-action="large-payload">POST z dużym payloadem</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="console-title">
+          <div class="panel-head">
+            <h2 id="console-title">G) Console</h2>
+            <p class="muted">Błędy i ostrzeżenia</p>
+          </div>
+          <div class="actions">
+            <button data-action="console-error" class="danger">console.error</button>
+            <button data-action="console-warn">console.warn</button>
+            <button data-action="broken-image">Błąd ładowania zasobu</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="incident-title">
+          <div class="panel-head">
+            <h2 id="incident-title">H) Incident vs Bug</h2>
+            <p class="muted">Różne komunikaty</p>
+          </div>
+          <div class="actions">
+            <button data-action="buggy-data">BUG: 200 z błędnymi danymi</button>
+            <button data-action="incident">INCYDENT: 503 + banner</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="result-title" id="result-panel">
+          <div class="panel-head">
+            <h2 id="result-title">🔍 DevTools Hints</h2>
+            <p class="muted">Gdzie szukać danych?</p>
+          </div>
+          <div class="devtools-hints">
+            <div class="hint-card">
+              <span class="hint-icon">🌐</span>
+              <div>
+                <strong>Network → Fetch/XHR</strong>
+                <p class="muted small">Tutaj zobaczysz wszystkie requesty HTTP – metodę, status, payload, czas.</p>
+              </div>
+            </div>
+            <div class="hint-card">
+              <span class="hint-icon">💻</span>
+              <div>
+                <strong>Console</strong>
+                <p class="muted small">Logi, błędy (console.error), ostrzeżenia (console.warn).</p>
+              </div>
+            </div>
+            <div class="hint-card">
+              <span class="hint-icon">💾</span>
+              <div>
+                <strong>Application → Storage</strong>
+                <p class="muted small">Token w localStorage, cookies, sessionStorage.</p>
+              </div>
+            </div>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Jak zacząć:</strong></p>
+            <ol class="muted small">
+              <li>Otwórz DevTools (F12 lub Ctrl+Shift+I)</li>
+              <li>Przejdź do zakładki <strong>Network</strong></li>
+              <li>Zaznacz filtr <strong>Fetch/XHR</strong></li>
+              <li>Kliknij dowolny przycisk w aplikacji</li>
+              <li>Obserwuj request – kliknij go, aby zobaczyć szczegóły</li>
+            </ol>
+          </div>
+          <div class="banner" id="incident-banner" hidden>INCYDENT: system chwilowo niedostępny.</div>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-auth" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Scenariusz praktyczny</p>
+          <h1>Auth Flow</h1>
+          <p class="subtitle">Logowanie email+hasło, zasób usera, zasób admina i negatywne testy 401/403/400.</p>
+        </div>
+        <div class="hero-badge">
+          <p>„Do pokazywania w DevTools”</p>
+          <small>Network → Fetch/XHR, Console → logi</small>
+        </div>
+      </header>
+
+      <section class="grid auth-grid">
+        <section class="panel" aria-labelledby="auth-form-title">
+          <div class="panel-head">
+            <h2 id="auth-form-title">Logowanie</h2>
+            <p class="muted">Email + password</p>
+          </div>
+          <form id="auth-form" autocomplete="off" class="auth-form">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" name="email" placeholder="admin@example.com" required>
+
+            <label for="auth-password">Hasło</label>
+            <input type="password" id="auth-password" name="password" placeholder="admin123" required>
+
+            <button type="submit" class="pill">Zaloguj</button>
+          </form>
+          <div class="storage-info">
+            <p class="muted">Token:</p>
+            <p><strong id="auth-token">brak</strong></p>
+            <p class="muted">Rola:</p>
+            <p><strong id="auth-role">—</strong></p>
+            <p class="muted">Gdzie zapisano:</p>
+            <p><strong id="auth-storage">—</strong></p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="auth-actions-title">
+          <div class="panel-head">
+            <h2 id="auth-actions-title">Akcje po zalogowaniu</h2>
+            <p class="muted">Widoczne w Network + Console</p>
+          </div>
+          <div class="actions">
+            <button data-auth-action="profile">Pobierz profil (GET /api/secure/profile)</button>
+            <button data-auth-action="admin-secure">Wejdź na zasób admina (GET /api/admin/secure)</button>
+            <button data-auth-action="admin-delete">Usuń usera (DELETE /api/admin/user/:id)</button>
+            <button data-auth-action="logout" class="ghost">Wyloguj</button>
+          </div>
+          <p class="muted small">Negatywne testy: błędne hasło → 401, brak tokena → 401, token user na akcjach admina → 403.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="auth-result-title" id="auth-result-panel">
+          <div class="panel-head">
+            <h2 id="auth-result-title">🔐 Auth DevTools Hints</h2>
+            <p class="muted">Gdzie szukać danych auth?</p>
+          </div>
+          <div class="devtools-hints">
+            <div class="hint-card">
+              <span class="hint-icon">🔑</span>
+              <div>
+                <strong>Network → Headers</strong>
+                <p class="muted small">Sprawdź nagłówek Authorization: Bearer token</p>
+              </div>
+            </div>
+            <div class="hint-card">
+              <span class="hint-icon">💾</span>
+              <div>
+                <strong>Application → Local Storage</strong>
+                <p class="muted small">Token zapisany pod kluczem devtools-playground-token</p>
+              </div>
+            </div>
+            <div class="hint-card">
+              <span class="hint-icon">🍪</span>
+              <div>
+                <strong>Application → Cookies</strong>
+                <p class="muted small">Cookie dt-token z tym samym tokenem</p>
+              </div>
+            </div>
+          </div>
+          <div class="hint-box warning">
+            <p><strong>⚠️ Co sprawdzić przy błędach:</strong></p>
+            <ul class="muted small">
+              <li><strong>401 Unauthorized</strong> → brak tokena lub złe hasło</li>
+              <li><strong>403 Forbidden</strong> → token OK, ale brak uprawnień</li>
+              <li><strong>400 Bad Request</strong> → błędny format danych</li>
+            </ul>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-sandbox" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Interaktywne API</p>
+          <h1>API Sandbox</h1>
+          <p class="subtitle">Twórz, edytuj i usuwaj użytkowników. Obserwuj requesty w DevTools → Network.</p>
+        </div>
+        <div class="hero-badge">
+          <p>CRUD w praktyce</p>
+          <small>POST, PUT, PATCH, DELETE</small>
+        </div>
+      </header>
+
+      <section class="grid sandbox-grid">
+        <!-- Lista użytkowników -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>📋 Lista użytkowników</h2>
+            <p class="muted">GET /api/users</p>
+          </div>
+          <div class="actions">
+            <button id="sandbox-refresh" class="pill">🔄 Odśwież listę</button>
+          </div>
+          <div class="user-list" id="sandbox-user-list">
+            <p class="muted">Kliknij "Odśwież listę" aby pobrać użytkowników</p>
+          </div>
+        </section>
+
+        <!-- Dodaj użytkownika -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>➕ Dodaj użytkownika</h2>
+            <p class="muted">POST /api/users</p>
+          </div>
+          <form id="sandbox-add-form" class="sandbox-form">
+            <label for="sandbox-add-name">Imię i nazwisko</label>
+            <input type="text" id="sandbox-add-name" placeholder="Jan Kowalski" required>
+            
+            <label for="sandbox-add-email">Email</label>
+            <input type="email" id="sandbox-add-email" placeholder="jan@example.com" required>
+            
+            <label for="sandbox-add-role">Rola</label>
+            <select id="sandbox-add-role">
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+              <option value="tester">tester</option>
+            </select>
+            
+            <button type="submit" class="pill">Dodaj użytkownika</button>
+          </form>
+        </section>
+
+        <!-- Edytuj użytkownika (PUT) -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>✏️ Edytuj użytkownika (PUT)</h2>
+            <p class="muted">PUT /api/users/:id – pełna aktualizacja</p>
+          </div>
+          <form id="sandbox-put-form" class="sandbox-form">
+            <label for="sandbox-put-id">ID użytkownika</label>
+            <input type="number" id="sandbox-put-id" placeholder="1" min="1" required>
+            
+            <label for="sandbox-put-name">Nowe imię i nazwisko</label>
+            <input type="text" id="sandbox-put-name" placeholder="Anna Nowak" required>
+            
+            <label for="sandbox-put-email">Nowy email</label>
+            <input type="email" id="sandbox-put-email" placeholder="anna@example.com" required>
+            
+            <label for="sandbox-put-role">Nowa rola</label>
+            <select id="sandbox-put-role">
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+              <option value="tester">tester</option>
+            </select>
+            
+            <button type="submit" class="pill">Aktualizuj (PUT)</button>
+          </form>
+        </section>
+
+        <!-- Edytuj email (PATCH) -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>📧 Zmień email (PATCH)</h2>
+            <p class="muted">PATCH /api/users/:id/email – częściowa aktualizacja</p>
+          </div>
+          <form id="sandbox-patch-form" class="sandbox-form">
+            <label for="sandbox-patch-id">ID użytkownika</label>
+            <input type="number" id="sandbox-patch-id" placeholder="1" min="1" required>
+            
+            <label for="sandbox-patch-email">Nowy email</label>
+            <input type="email" id="sandbox-patch-email" placeholder="nowy@example.com" required>
+            
+            <button type="submit" class="pill">Zmień email (PATCH)</button>
+          </form>
+        </section>
+
+        <!-- Usuń użytkownika -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>🗑️ Usuń użytkownika</h2>
+            <p class="muted">DELETE /api/users/:id</p>
+          </div>
+          <form id="sandbox-delete-form" class="sandbox-form">
+            <label for="sandbox-delete-id">ID użytkownika do usunięcia</label>
+            <input type="number" id="sandbox-delete-id" placeholder="2" min="1" required>
+            
+            <button type="submit" class="pill danger">Usuń użytkownika</button>
+          </form>
+          <p class="muted small">⚠️ Uwaga: operacja jest nieodwracalna (do restartu serwera)</p>
+        </section>
+
+        <!-- DevTools Hints -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>🔍 DevTools Hints</h2>
+            <p class="muted">Co obserwować?</p>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Network → Fetch/XHR:</strong></p>
+            <ul class="muted small">
+              <li><strong>POST</strong> → status 201 Created, nowy user w response</li>
+              <li><strong>PUT</strong> → status 200 OK lub 400 jeśli brak pól</li>
+              <li><strong>PATCH</strong> → status 200 OK, zmieniony email</li>
+              <li><strong>DELETE</strong> → status 204 No Content (brak body)</li>
+              <li><strong>GET</strong> → status 200 OK, lista wszystkich userów</li>
+            </ul>
+          </div>
+          <div class="hint-box warning">
+            <p><strong>⚠️ Możliwe błędy:</strong></p>
+            <ul class="muted small">
+              <li><strong>400</strong> → brakuje wymaganych pól (PUT)</li>
+              <li><strong>404</strong> → user o podanym ID nie istnieje</li>
+            </ul>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-docs" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Dokumentacja</p>
+          <h1>API Docs</h1>
+          <p class="subtitle">Swagger UI dostępny pod /api/docs (OpenAPI JSON pod /api/openapi.json).</p>
+        </div>
+        <div class="hero-badge">
+          <p>Live podgląd</p>
+          <small>Możesz kliknąć i wykonywać requesty.</small>
+        </div>
+      </header>
+      <section class="panel docs-panel">
+        <p><a class="pill" href="/api/docs" target="_blank" rel="noreferrer">Otwórz Swagger UI w nowej karcie</a></p>
+        <iframe title="Swagger UI" src="/api/docs" loading="lazy"></iframe>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-network" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Network</p>
+          <h1>Requesty, retry, timeout</h1>
+          <p class="subtitle">Praktyczne case’y: wolny backend, timeout, abort, duplikaty, retry, duży response.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Widoczne w Network</p>
+          <small>Statusy, timing, payload</small>
+        </div>
+      </header>
+      <section class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Akcje</h2>
+            <p class="muted">Wywołują fetch/XHR</p>
+          </div>
+          <div class="actions">
+            <button data-network="slow">Slow API (2–5s)</button>
+            <button data-network="timeout" class="danger">Timeout / request failed</button>
+            <button data-network="cancel">Cancel request (abort)</button>
+            <button data-network="double">Double submit (2x fetch)</button>
+            <button data-network="retry">Retry logic (500→200)</button>
+            <button data-network="large">Duży response (120 rekordów)</button>
+          </div>
+        </section>
+        <section class="panel" id="network-result">
+          <div class="panel-head">
+            <h2>🌐 Network Hints</h2>
+            <p class="muted">Co obserwować?</p>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Scenariusze do przeanalizowania:</strong></p>
+            <ul class="muted small">
+              <li><strong>Slow API</strong> → Network → Timing (długi TTFB)</li>
+              <li><strong>Timeout</strong> → status "(canceled)" w Network</li>
+              <li><strong>Cancel</strong> → czerwony request z "(canceled)"</li>
+              <li><strong>Double submit</strong> → 2 identyczne requesty obok siebie</li>
+              <li><strong>Retry</strong> → pierwszy 500, drugi 200</li>
+              <li><strong>Large response</strong> → Network → Size (duży payload)</li>
+            </ul>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-cache" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Cache</p>
+          <h1>200 vs 304 Not Modified</h1>
+          <p class="subtitle">Case: pierwsze żądanie 200, kolejne 304; wymuś odświeżenie i zobacz stare dane.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Network / Headers</p>
+          <small>ETag, Cache-Control</small>
+        </div>
+      </header>
+      <section class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Akcje</h2>
+            <p class="muted">Cache i odświeżanie</p>
+          </div>
+          <div class="actions">
+            <button data-cache="first">Pobierz dane (200)</button>
+            <button data-cache="cached">Pobierz dane z cache (304)</button>
+            <button data-cache="force">Wymuś odświeżenie (ETag reset)</button>
+            <button data-cache="stale">Symuluj stare dane w UI</button>
+          </div>
+          <p class="muted small">Instrukcja: Network → Disable cache, podgląd ETag/Cache-Control, odpowiedzi 200/304.</p>
+        </section>
+        <section class="panel" id="cache-result">
+          <div class="panel-head">
+            <h2>💾 Cache Hints</h2>
+            <p class="muted">Headers do sprawdzenia</p>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Nagłówki HTTP do analizy:</strong></p>
+            <ul class="muted small">
+              <li><strong>ETag</strong> → identyfikator wersji zasobu</li>
+              <li><strong>If-None-Match</strong> → wysłany ETag do porównania</li>
+              <li><strong>Cache-Control</strong> → polityka cache (max-age)</li>
+              <li><strong>200</strong> → nowa wersja pobrana</li>
+              <li><strong>304 Not Modified</strong> → użyto cache</li>
+            </ul>
+          </div>
+          <p class="muted small">Tip: Włącz "Disable cache" w DevTools, aby wymusić 200.</p>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-application" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Application</p>
+          <h1>Storage, sesja, expiry</h1>
+          <p class="subtitle">Login zapisuje token w localStorage lub sessionStorage. Token wygasa po 30 sekundach.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Application tab</p>
+          <small>localStorage / sessionStorage / cookies</small>
+        </div>
+      </header>
+      <section class="grid auth-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Login</h2>
+            <p class="muted">Remember me vs sesja</p>
+          </div>
+          <div class="actions">
+            <button data-app="login-session">Login (sessionStorage)</button>
+            <button data-app="login-remember">Login (Remember me)</button>
+            <button data-app="show-token">Pokaż zapisany token</button>
+            <button data-app="clear" class="ghost">Clear site data</button>
+          </div>
+          <p class="muted small">Token ważny 30s → kolejne żądanie po tym czasie zwróci 401.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Akcje</h2>
+            <p class="muted">Profile / expiry</p>
+          </div>
+          <div class="actions">
+            <button data-app="profile">Pobierz profil (200/401)</button>
+            <button data-app="force-expire" class="danger">Symuluj wygaśnięcie tokena</button>
+          </div>
+          <div class="storage-info">
+            <p class="muted">Token:</p><p><strong id="app-token">—</strong></p>
+            <p class="muted">Typ storage:</p><p><strong id="app-storage">—</strong></p>
+            <p class="muted">Ważność:</p><p><strong id="app-expiry">—</strong></p>
+          </div>
+        </section>
+        <section class="panel" id="app-result">
+          <div class="panel-head">
+            <h2>💾 Storage Hints</h2>
+            <p class="muted">Gdzie szukać?</p>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Application tab → Storage:</strong></p>
+            <ul class="muted small">
+              <li><strong>Local Storage</strong> → trwałe dane (Remember me)</li>
+              <li><strong>Session Storage</strong> → dane sesji (zamknięcie karty = utrata)</li>
+              <li><strong>Cookies</strong> → dt-token wysylany do serwera</li>
+            </ul>
+          </div>
+          <div class="hint-box warning">
+            <p><strong>⏱️ Token expiry demo:</strong></p>
+            <p class="muted small">Token ważny 30s → po tym czasie request zwróci 401. Sprawdź w Console log z timestampem.</p>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-console" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Console</p>
+          <h1>Błędy, ostrzeżenia, false positive</h1>
+          <p class="subtitle">console.error blokujący funkcję, zewnętrzny skrypt, ostrzeżenie, CORS oraz 404 assetu.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Console + Network</p>
+          <small>Nie każdy error = bug</small>
+        </div>
+      </header>
+      <section class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Akcje</h2>
+            <p class="muted">Logi i błędy</p>
+          </div>
+          <div class="actions">
+            <button data-console="blocker" class="danger">console.error blokujący</button>
+            <button data-console="external" class="danger">console.error z zewnętrznego skryptu</button>
+            <button data-console="warn">console.warn (ostrzeżenie)</button>
+            <button data-console="cors" class="danger">Symulacja błędu CORS</button>
+            <button data-console="resource">Błąd ładowania zasobu (404)</button>
+          </div>
+        </section>
+        <section class="panel" id="console-result">
+          <div class="panel-head">
+            <h2>💻 Console Hints</h2>
+            <p class="muted">Typy komunikatów</p>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Poziomy logów w Console:</strong></p>
+            <ul class="muted small">
+              <li><span style="color: #f87171;">❌ Error</span> → poważny błąd (czerwony)</li>
+              <li><span style="color: #fbbf24;">⚠️ Warning</span> → ostrzeżenie (żółty)</li>
+              <li><span style="color: #94a3b8;">ℹ️ Info/Log</span> → informacja (szary)</li>
+            </ul>
+          </div>
+          <div class="hint-box">
+            <p><strong>🔍 Filtry Console:</strong></p>
+            <p class="muted small">Użyj filtrów (Errors, Warnings) lub wpisz tekst, aby znaleźć konkretne logi.</p>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-elements" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Elements</p>
+          <h1>Overlay, disabled, hidden</h1>
+          <p class="subtitle">Case’y: przycisk disabled, overlay z z-index, display:none, opacity:0, pseudo-stany.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Inspect element</p>
+          <small>style / computed</small>
+        </div>
+      </header>
+      <section class="grid elements-grid">
+        <section class="panel elements-playground">
+          <div class="layer overlay" id="overlay-demo">Niewidoczna warstwa blokuje klik</div>
+          <button class="fake-active" disabled id="disabled-button">Wygląda aktywnie, ale disabled</button>
+          <button class="covered" id="covered-button">Przykryty przez overlay</button>
+          <button class="ghost" id="hidden-button">Jest w DOM, ma display:none</button>
+          <button class="invisible" id="invisible-button">Opacity 0, klikalny</button>
+          <div class="tooltip-zone" id="tooltip-zone">Najedź tutaj (hover/focus) → pseudo-stan</div>
+        </section>
+        <section class="panel" id="elements-result">
+          <div class="panel-head">
+            <h2>Instrukcja</h2>
+            <p class="muted">„Dlaczego nie mogę kliknąć?”</p>
+          </div>
+          <ul class="muted small">
+            <li>Sprawdź z-index i overlay w Elements.</li>
+            <li>Podświetl disabled button – ma disabled atrybut.</li>
+            <li>Element display:none nie pojawia się w layout.</li>
+            <li>Opacity:0 → fokus i klik działają, ale nie widać.</li>
+            <li>Wymuś :hover/:focus na tooltip-zone.</li>
+          </ul>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-responsive" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Responsive</p>
+          <h1>Device Toolbar / RWD</h1>
+          <p class="subtitle">Case’y: menu hamburger nie działa, layout mobile się rozjeżdża, tekst inny na mobile.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Device toolbar</p>
+          <small>breakpoints, overflow</small>
+        </div>
+      </header>
+      <section class="grid responsive-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Scenariusze</h2>
+            <p class="muted">Przełączaj width</p>
+          </div>
+          <div class="rwd-demo">
+            <div class="rwd-topbar">
+              <button id="hamburger">☰</button>
+              <nav id="mobile-nav" hidden>
+                <a href="#">Dashboard</a>
+                <a href="#">Raporty</a>
+                <a href="#">Profil</a>
+              </nav>
+              <p class="muted" id="rwd-copy">Tekst desktop: "Pełny widok"</p>
+            </div>
+            <div class="rwd-cards">
+              <div class="card desktop-only">Widok desktop – wygląda OK.</div>
+              <div class="card mobile-bug">Mobile bug: przycisk poza viewportem.</div>
+              <div class="card overlap-bug">Element nachodzi na inny element.</div>
+            </div>
+          </div>
+          <p class="muted small">Użyj Device Toolbar, ustaw 375px: menu hamburger nie otwiera się; przy 360px widać nachodzenie i brak miejsca.</p>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-performance" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Performance</p>
+          <h1>Timing i payload</h1>
+          <p class="subtitle">Wolny endpoint, spam requestów (10 na raz), zbyt duży payload.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Network timing</p>
+          <small>perspektywa testera</small>
+        </div>
+      </header>
+      <section class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Akcje</h2>
+            <p class="muted">Performance cases</p>
+          </div>
+          <div class="actions">
+            <button data-perf="slow">Wolny endpoint (3s)</button>
+            <button data-perf="spam">Spam 10 requestów</button>
+            <button data-perf="heavy">Zbyt duży payload</button>
+          </div>
+        </section>
+        <section class="panel" id="perf-result">
+          <div class="panel-head">
+            <h2>⏱️ Performance Hints</h2>
+            <p class="muted">Co analizować?</p>
+          </div>
+          <div class="hint-box">
+            <p><strong>💡 Network → Timing breakdown:</strong></p>
+            <ul class="muted small">
+              <li><strong>TTFB</strong> (Time To First Byte) → czas odpowiedzi serwera</li>
+              <li><strong>Content Download</strong> → czas pobierania danych</li>
+              <li><strong>Waterfall</strong> → kolejność i nakładanie się requestów</li>
+              <li><strong>Size</strong> → wielkość payloadu (transfer vs actual)</li>
+            </ul>
+          </div>
+          <p class="muted small">Tip: Użyj "Slow 3G" throttling, aby lepiej zobaczyć różnice.</p>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-security" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Security</p>
+          <h1>Świadomość testera</h1>
+          <p class="subtitle">Dane w response, brak autoryzacji, zbyt szerokie uprawnienia.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Observation first</p>
+          <small>Network → JSON</small>
+        </div>
+      </header>
+      <section class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Akcje</h2>
+            <p class="muted">Ryzyka</p>
+          </div>
+          <div class="actions">
+            <button data-security="leak">Endpoint z danymi wrażliwymi</button>
+            <button data-security="admin">Dane admina bez autoryzacji</button>
+            <button data-security="over">Za szerokie uprawnienia</button>
+          </div>
+        </section>
+        <section class="panel" id="security-result">
+          <div class="panel-head">
+            <h2>🔒 Security Hints</h2>
+            <p class="muted">Na co zwrócić uwagę?</p>
+          </div>
+          <div class="hint-box warning">
+            <p><strong>⚠️ Red flags w Network → Response:</strong></p>
+            <ul class="muted small">
+              <li>Dane wrażliwe (passwordHash, internalNotes)</li>
+              <li>Brak autoryzacji dla danych admina</li>
+              <li>Zbyt szerokie uprawnienia w response</li>
+              <li>Tokeny/hasła w URL (Query params)</li>
+            </ul>
+          </div>
+          <p class="muted small">Jako tester: zgłoś jako bug bezpieczeństwa z wysokim priorytetem!</p>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-a11y" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Accessibility</p>
+          <h1>A11y – szybkie checki</h1>
+          <p class="subtitle">Input bez label, brak focus outline, zły kontrast, brak aria-label przy ikonie.</p>
+        </div>
+        <div class="hero-badge">
+          <p>DevTools + Lighthouse</p>
+          <small>Role, name, contrast</small>
+        </div>
+      </header>
+      <section class="grid a11y-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Case’y</h2>
+            <p class="muted">Znajdź problemy</p>
+          </div>
+          <form class="a11y-form">
+            <input type="text" placeholder="Brak label" aria-describedby="a11y-hint">
+            <button type="button" class="no-outline">Przycisk bez focus outline</button>
+            <div class="low-contrast">Zły kontrast tekstu</div>
+            <button type="button" class="icon-btn" aria-label="">🔍</button>
+            <p id="a11y-hint" class="muted small">Sprawdź zakładkę Accessibility tree.</p>
+          </form>
+        </section>
+      </section>
+    </section>
+
+    <section class="tab-pane" id="tab-debug" hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Debug Toolkit</p>
+          <h1>Checklist + HAR</h1>
+          <p class="subtitle">Co sprawdzić, gdy klient mówi „nie działa”. Template do zgłoszenia buga i eksport debug info.</p>
+        </div>
+        <div class="hero-badge">
+          <p>Przygotowanie do pracy</p>
+          <small>checklisty + artefakty</small>
+        </div>
+      </header>
+      <section class="grid debug-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Checklist</h2>
+            <p class="muted">Mini lista dla QA</p>
+          </div>
+          <ul class="muted small">
+            <li>Sprawdź statusy i payload w Network (zapamiętaj traceId).</li>
+            <li>Zapisz HAR (Network → Save all as HAR).</li>
+            <li>Console: błędy/ostrzeżenia + stacktrace.</li>
+            <li>Application: token, cookies, storage, feature-flags.</li>
+            <li>Konfiguracja: przeglądarka, wersja, czas, środowisko.</li>
+          </ul>
+          <p class="muted small">HAR instrukcja: Network → All → zaznacz Preserve log → odtwórz błąd → Export HAR.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Bug report template</h2>
+            <p class="muted">Wklej i uzupełnij</p>
+          </div>
+          <textarea id="bug-template" rows="10" spellcheck="false">Kroki:
+1) 
+2) 
+Oczekiwane:
+
+Aktualne:
+
+Logi (Console/Network):
+
+Endpoint/Status:
+
+Inne obserwacje:
+</textarea>
+          <button class="pill" id="generate-debug">Generate debug info</button>
+          <pre id="debug-output" aria-live="polite">Kliknij „Generate”, aby zebrać dane: userAgent, storage, czas.</pre>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
