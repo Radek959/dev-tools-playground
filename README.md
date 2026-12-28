@@ -1,8 +1,10 @@
 # DevTools Playground
 
+> 🇬🇧 A training app for manual testers to practise browser DevTools (Network, Console, Application); the documentation and the interface are in Polish.
+
 Aplikacja szkoleniowa dla testerów manualnych do nauki narzędzi DevTools (Network, Console, Application). 
 
-**⚠️ Zasada DevTools-first:** Aplikacja celowo **NIE pokazuje** wyników requestów w interfejsie. Wszystkie dane są widoczne **tylko w DevTools**!
+**⚠️ Zasada DevTools-first:** Aplikacja celowo **NIE pokazuje** wyników requestów w interfejsie. Wszystkie dane są widoczne **tylko w DevTools**! Wyjątkiem jest zakładka API Sandbox, która wyświetla listę użytkowników.
 
 ## 🚀 Uruchomienie
 
@@ -43,9 +45,9 @@ Wejdź na [http://localhost:3000](http://localhost:3000)
 | GET | `/api/users` | Lista użytkowników | 200 |
 | POST | `/api/users` | Utwórz użytkownika | 201 |
 | PUT | `/api/users/:id` | Pełna aktualizacja | 200/400/404 |
-| PATCH | `/api/users/:id/email` | Zmiana emaila | 200 |
+| PATCH | `/api/users/:id/email` | Zmiana emaila | 200/404 |
 | PATCH | `/api/users/:id/upsert` | Upsert | 200/201 |
-| DELETE | `/api/users/:id` | Usuń użytkownika | 204 |
+| DELETE | `/api/users/:id` | Usuń użytkownika | 204/404 |
 
 ### Statusy HTTP (błędy)
 | Endpoint | Status | Opis |
@@ -85,7 +87,7 @@ Wejdź na [http://localhost:3000](http://localhost:3000)
 ### Application demos
 | Endpoint | Opis |
 |----------|------|
-| `/api/app/login` | Token z 30s expiry |
+| `/api/app/login` | Token z 30s expiry (metoda POST) |
 | `/api/app/profile` | Wymaga tokena |
 
 ### DevTools demos
@@ -165,6 +167,7 @@ curl http://localhost:3000/api/secure/profile \
 
 - **DevTools Playground** – podstawowe case'y REST/HTTP
 - **Auth Flow** – logowanie, tokeny, 401/403
+- **API Sandbox** – tworzenie, edycja i usuwanie użytkowników
 - **API Docs** – Swagger UI (`/api/docs`)
 - **Network** – slow API, timeout, abort, retry
 - **Cache** – 200 vs 304, ETag
@@ -176,3 +179,13 @@ curl http://localhost:3000/api/secure/profile \
 - **Security** – dane wrażliwe, brak autoryzacji
 - **Accessibility** – a11y checki
 - **Debug Toolkit** – checklist, HAR, bug template
+
+## 👤 Autor
+
+Projekt tworzy **Radosław Wasik**: [rwasik.pl](https://rwasik.pl).
+
+Szukasz gotowych promptów do pracy testera z AI? Zajrzyj do darmowego [Prompt Hub dla testerów i QA](https://prompty.rwasik.pl).
+
+## 📄 Licencja
+
+Projekt jest dostępny na [licencji MIT](./LICENSE).
